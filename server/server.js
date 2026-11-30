@@ -38,8 +38,8 @@ const forceUpdatePayload = {
  * Remove the flag + restart to perform the full hard cutover (v16-only).
  */
 const TRANSITION = String(process.env.FLOW_V15_TRANSITION || '') === '1';
-const clientV16Routes = require('./routes/client-v16');
-const legacyDead = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v15'];
+const clientV17Routes = require('./routes/client-v17');
+const legacyDead = ['v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v15', 'v16'];
 for (const legacyVer of legacyDead) {
   app.use(`/api/${legacyVer}/client`, (req, res) => {
     res.status(410).json(forceUpdatePayload);
@@ -48,11 +48,11 @@ for (const legacyVer of legacyDead) {
 if (TRANSITION) {
   const clientV14Routes = require('./routes/client-v14');
   app.use('/api/v14/client', clientV14Routes);
-  console.log('[v16] TRANSITION mode: v14 kept live alongside v16 (v15 is dead)');
+  console.log('[v17] TRANSITION mode: v14 kept live alongside v17 (v15/v16 are dead)');
 } else {
   app.use('/api/v14/client', (req, res) => res.status(410).json(forceUpdatePayload));
 }
-app.use('/api/v16/client', clientV16Routes);
+app.use('/api/v17/client', clientV17Routes);
 app.use('/api/client', (req, res) => {
   res.status(410).json(forceUpdatePayload);
 });
@@ -86,7 +86,7 @@ app.get('/api/public/branding', async (req, res) => {
         socialLinks: settings.socialLinks || {},
         // Always advertise the LIVE version (never a stale DB value that may point at a dead route).
         // Transition: v14 (legacy v8 clients). Cutover: v16. v9+ EXE ignores this anyway (pinned).
-        clientApiVersion: (TRANSITION ? 'v14' : 'v16'),
+        clientApiVersion: (TRANSITION ? 'v14' : 'v17'),
       },
       serverTime: Date.now(),
     });
@@ -164,7 +164,7 @@ db.ready()
   .then(async () => {
     // Lock client API version. Transition: v14 (legacy clients keep working). Cutover: v16.
     try {
-      const target = TRANSITION ? 'v14' : 'v16';
+      const target = TRANSITION ? 'v14' : 'v17';
       const cur = await db.getSettings();
       if (String(cur?.clientApiVersion || '').toLowerCase() !== target) {
         await db.updateSettings({ clientApiVersion: target });
@@ -185,7 +185,7 @@ db.ready()
       console.log(`Flow Creator Ai API server on port ${PORT}`);
       console.log(`Admin UI:   http://localhost:3100/admin`);
       console.log(`Demo Flow:  http://localhost:${PORT}/demo-flow`);
-      console.log(`Client API: /api/v16/client only (per-device Ed25519 + encrypted bodies); v2–v15 → 410 FORCE_UPDATE`);
+      console.log(`Client API: /api/v17/client only (per-device Ed25519 + encrypted bodies); v2–v16 → 410 FORCE_UPDATE`);
       console.log(`Data store: PostgreSQL (Prisma) — data.json is not live`);
       console.log(`====================================================`);
     });

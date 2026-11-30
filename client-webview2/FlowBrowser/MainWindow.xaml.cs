@@ -106,15 +106,21 @@ public partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
+    const uint WdaNone = 0x00000000; // capture allowed
+
     static void ApplyCaptureProtection(IntPtr hwnd)
     {
         if (hwnd == IntPtr.Zero) return;
         try
         {
-            if (!SetWindowDisplayAffinity(hwnd, WdaExcludeFromCapture))
-                SetWindowDisplayAffinity(hwnd, WdaMonitor);
+            // Capture protection DISABLED by request — the app is screenshot/recording friendly.
+            // Credentials during login are still hidden because the auth overlay covers them in the
+            // rendered frame (so any screenshot/recording shows the "Please wait" cover, not creds).
+            // Actively clear any display affinity in case it was set earlier.
+            SetWindowDisplayAffinity(hwnd, WdaNone);
+            _ = WdaExcludeFromCapture; _ = WdaMonitor;
         }
-        catch { /* best effort — never block startup over capture protection */ }
+        catch { /* best effort */ }
     }
 
     // Shared delegate instance so the GC never collects it while native code holds a pointer.

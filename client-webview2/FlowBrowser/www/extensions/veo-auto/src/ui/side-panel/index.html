@@ -99,6 +99,27 @@
   </head>
   <body>
     <div id="app"></div>
-
+    <script>
+      // Hide the 4K download-quality option from the bulk panel (4K downloads are disabled).
+      (function () {
+        function hide4k() {
+          try {
+            var els = document.querySelectorAll('button, [role="option"], li, label, .p-select-option, .p-togglebutton, .p-radiobutton-label, span');
+            els.forEach(function (el) {
+              var t = (el.textContent || '').trim();
+              if (/^4k\b/i.test(t) && t.length <= 16) {
+                var box = el.closest('button, [role="option"], li, label, .p-togglebutton') || el;
+                box.style.display = 'none';
+              }
+            });
+          } catch (e) {}
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          hide4k();
+          try { new MutationObserver(hide4k).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+          setInterval(hide4k, 600);
+        });
+      })();
+    </script>
   </body>
 </html>
