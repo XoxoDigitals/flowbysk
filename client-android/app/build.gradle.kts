@@ -18,8 +18,8 @@ android {
         applicationId = "com.flowbrowser.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 53
-        versionName = "2.3.0"
+        versionCode = 60
+        versionName = "3.0.0"
 
         val defaultServer =
             (project.findProperty("DEFAULT_SERVER_URL") as String?)
@@ -96,6 +96,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // v17 per-device crypto: X25519 (raw ECDH) + Ed25519 to match the Node server / EXE byte-for-byte
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013")
 }
 
 // Keep assets/www in sync with the obfuscated Windows client www-packed tree during builds.

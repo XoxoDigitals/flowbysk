@@ -618,9 +618,11 @@ class FlowBrowserApp {
         if (st && !st.registered) {
           this.btnLoginSubmit.textContent = 'Registering device...';
           const reg = await window.electronAPI.v15PrepareRegister(username, password);
+          // Use the native platform client string (windows-exe/… or android/…), never hardcode.
+          const regClient = (st && st.client) ? st.client : 'windows-exe/9.3.0';
           const rres = await fetch(`${serverUrl}${CLIENT_API}/register-device`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Flow-Client': 'windows-exe/9.3.0' },
+            headers: { 'Content-Type': 'application/json', 'X-Flow-Client': regClient },
             body: JSON.stringify(reg)
           });
           const rdata = await rres.json().catch(() => ({}));

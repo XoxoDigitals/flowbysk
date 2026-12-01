@@ -267,6 +267,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var config: AppConfig
     private lateinit var wwwServer: WwwServer
     private val zexTtsService by lazy { ZexTtsService(this) }
+    private val deviceIdentityV15 by lazy { DeviceIdentityV15(this) }
 
     private val scope = CoroutineScope(Dispatchers.Main + Job())
     private var shellMode = "full"
@@ -1623,6 +1624,33 @@ class MainActivity : AppCompatActivity() {
                 val apiVer = payload?.optString("apiVersion", "v14") ?: "v14"
                 createClientAttestation(apiVer)
             }
+            // ---- v17 per-device key bridge (keys live in the app, never in JS) ----
+            "v15Status" -> JSONObject().put("json", deviceIdentityV15.status())
+            "v15SetServerTime" -> {
+                val st = payload.optLong("serverTime", 0L)
+                if (st > 0L) {
+                    DeviceIdentityV15.setServerTime(st)
+                    serverClockOffsetMs = st - System.currentTimeMillis()
+                }
+                JSONObject().put("success", true)
+            }
+            "v15PrepareRegister" -> JSONObject().put(
+                "json",
+                deviceIdentityV15.prepareRegister(payload.optString("username"), payload.optString("password"))
+            )
+            "v15MarkRegistered" -> {
+                deviceIdentityV15.markRegistered()
+                JSONObject().put("success", true)
+            }
+            "v15Prepare" -> {
+                val body = if (payload.has("body") && !payload.isNull("body")) payload.optString("body") else null
+                JSONObject().put(
+                    "json",
+                    deviceIdentityV15.prepare(payload.optString("path"), payload.optString("method", "POST"), body)
+                )
+            }
+            "v15Open" -> JSONObject().put("plaintext", deviceIdentityV15.open(payload.optString("text")))
+            "v15AntiDebug" -> JSONObject().put("tool", deviceIdentityV15.antiDebugScan())
             else -> throw IllegalArgumentException("Unknown command: $cmd")
         }
     }

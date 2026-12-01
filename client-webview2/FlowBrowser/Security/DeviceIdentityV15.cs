@@ -101,7 +101,7 @@ namespace FlowBrowser.Security
         public static string Status()
         {
             var r = EnsureRecord();
-            return JsonSerializer.Serialize(new { registered = r.registered, deviceId = r.deviceId });
+            return JsonSerializer.Serialize(new { registered = r.registered, deviceId = r.deviceId, client = CLIENT });
         }
 
         /// Build the registration payload: { eph, env } (ECIES-sealed public keys to the server static key).
