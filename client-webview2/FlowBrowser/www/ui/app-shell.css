@@ -2176,3 +2176,9 @@ html.login-active #android-settings-sheet,
 
 /* v9.1: remove the minimize (minus) window button */
 #btn-win-min { display: none !important; }
+
+/* v17 APK-only: remove the floating close (cross) button and the clear-cookies controls.
+   EXE keeps them; these apply only when the native shell sets html.platform-android. */
+html.platform-android #btn-global-close { display: none !important; }
+html.platform-android #btn-clear-cookies { display: none !important; }
+html.platform-android .android-settings-item[data-settings-action="clear-cookies"] { display: none !important; }
