@@ -4524,7 +4524,11 @@ function hideFlowChromeTargets() {
       const tl = t.toLowerCase();
       // Match the "4K" row by its .label text only (NOT the "Upscaled" caption, which 1080p
       // also carries — matching on it used to hide 1080p too; keep 270p/720p/1080p visible).
-      const is4k = labelTxt === '4k';
+      // APK exception: allow 4K for IMAGE downloads (no "Upscaled"); still hide VIDEO 4K upscale.
+      const is4kLabel = labelTxt === '4k';
+      const isVideoUpscale = tl.includes('upscal');
+      const isAndroidShell = document.documentElement.classList.contains('platform-android');
+      const is4k = is4kLabel && (isVideoUpscale || !isAndroidShell);
       const isBlockedRow =
         /delete all projects/i.test(t) ||
         labelTxt === 'product help' ||
