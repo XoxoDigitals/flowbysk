@@ -2162,7 +2162,6 @@ html.login-active #android-settings-sheet,
 
 
 /* v9: permanently hide the debug URL bar */
-#debug-url-bar { display: none !important; }
 
 /* v9.1: always-visible close button (window has no taskbar button during login) */
 #btn-global-close.global-close {
@@ -2182,3 +2181,6 @@ html.login-active #android-settings-sheet,
 html.platform-android #btn-global-close { display: none !important; }
 html.platform-android #btn-clear-cookies { display: none !important; }
 html.platform-android .android-settings-item[data-settings-action="clear-cookies"] { display: none !important; }
+
+/* Clear-cookies disabled during Google sign-in */
+#btn-clear-cookies:disabled, #btn-clear-cookies.is-disabled { opacity: .4 !important; pointer-events: none !important; cursor: not-allowed !important; }

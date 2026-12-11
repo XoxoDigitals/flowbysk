@@ -824,7 +824,22 @@ class FlowBrowserApp {
    * Wipe Google / Flow cookies and browsing data for this profile, then
    * re-launch a fresh Google sign-in for the current assignment.
    */
+  setClearCookiesDisabled(disabled) {
+    this._clearCookiesLocked = !!disabled;
+    if (this.btnClearCookies) {
+      try {
+        this.btnClearCookies.disabled = !!disabled;
+        this.btnClearCookies.classList.toggle('is-disabled', !!disabled);
+        this.btnClearCookies.title = disabled
+          ? 'Not available during Google sign-in'
+          : 'Clear cookies & Google accounts';
+      } catch (e) {}
+    }
+  }
+
   async handleClearCookies() {
+    // Blocked while a Google sign-in is in progress.
+    if (this._clearCookiesLocked) return;
     const loggedInBefore = !!(this.currentUser && this.config?.authToken);
     const hubOpenBefore = !!(this.workspaceHubScreen && !this.workspaceHubScreen.classList.contains('hidden'));
     const wasOverlayHidden = !!(this.loadingOverlay && this.loadingOverlay.classList.contains('hidden'));
@@ -2179,6 +2194,11 @@ class FlowBrowserApp {
   }
 
   updateDebugUrl(url) {
+    // While on a Google sign-in page, lock the Clear-cookies button (cannot wipe mid-login).
+    try {
+      const isGoogleAuth = /accounts\.google\.com|accounts\.youtube\.com/i.test(String(url || ''));
+      this.setClearCookiesDisabled(isGoogleAuth);
+    } catch (e) {}
     if (!this.debugUrlInput) return;
     let value = url || '';
     if (!value || value === 'about:blank') {
