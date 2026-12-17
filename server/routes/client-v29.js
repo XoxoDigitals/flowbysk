@@ -371,7 +371,7 @@ async function clientSettingsPayload() {
     modelRenames: settings.modelRenames ? settings.modelRenames.filter((m) => m.enabled) : [],
     cssSelectorsToHide: settings.cssSelectorsToHide || [],
     customCss: settings.customCss || '',
-    clientApiVersion: 'v17',
+    clientApiVersion: 'v29',
     authMode: 'credentials',
   };
 }

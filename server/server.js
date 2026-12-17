@@ -86,7 +86,7 @@ app.get('/api/public/branding', async (req, res) => {
         socialLinks: settings.socialLinks || {},
         // Always advertise the LIVE version (never a stale DB value that may point at a dead route).
         // Transition: v14 (legacy v8 clients). Cutover: v16. v9+ EXE ignores this anyway (pinned).
-        clientApiVersion: (TRANSITION ? 'v14' : 'v17'),
+        clientApiVersion: (TRANSITION ? 'v14' : 'v29'),
       },
       serverTime: Date.now(),
     });
@@ -164,7 +164,7 @@ db.ready()
   .then(async () => {
     // Lock client API version. Transition: v14 (legacy clients keep working). Cutover: v16.
     try {
-      const target = TRANSITION ? 'v14' : 'v17';
+      const target = TRANSITION ? 'v14' : 'v29';
       const cur = await db.getSettings();
       if (String(cur?.clientApiVersion || '').toLowerCase() !== target) {
         await db.updateSettings({ clientApiVersion: target });
