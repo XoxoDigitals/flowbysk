@@ -104,11 +104,11 @@ function requireAppDeviceAttestation(req) {
   const isWindows = /^windows-exe$/i.test(platform);
   const isAndroid = /^android$/i.test(platform);
 
-  if (isWindows && compareSemver(versionRaw, '8.0.20') < 0) {
+  if (isWindows && compareSemver(versionRaw, '9.5.0') < 0) {
     return {
       ok: false,
       code: 'FORCE_UPDATE',
-      error: 'Please download the latest Flow Browser (v8.0.20+).',
+      error: 'Please download the latest Flow Browser (v9.5.0+).',
       deviceId,
       client,
     };
@@ -196,23 +196,17 @@ function requireAppDeviceAttestation(req) {
   }
 
   const signingKey = isWindows ? WIN_SIGNING_KEY : ANDROID_SIGNING_KEY;
-  const payloadV14 = `v14|${client}|${deviceId}|${binHash}|${ts}|${nonce}`;
-  const payloadV13 = `v13|${client}|${deviceId}|${binHash}|${ts}|${nonce}`;
-  const payloadV12 = `v12|${client}|${deviceId}|${binHash}|${ts}|${nonce}`;
-  const expectedSigV14 = crypto.createHmac('sha256', signingKey).update(payloadV14, 'utf8').digest('base64url');
-  const expectedSigV13 = crypto.createHmac('sha256', signingKey).update(payloadV13, 'utf8').digest('base64url');
-  const expectedSigV12 = crypto.createHmac('sha256', signingKey).update(payloadV12, 'utf8').digest('base64url');
+  // Attestation protocol cutover: ONLY v29 is accepted. v12/v13/v14 are retired, so every
+  // client built before this cutover fails signature verification and must update.
+  const payloadV29 = `v29|${client}|${deviceId}|${binHash}|${ts}|${nonce}`;
+  const expectedSigV29 = crypto.createHmac('sha256', signingKey).update(payloadV29, 'utf8').digest('base64url');
 
   const sigBuf = Buffer.from(signature, 'utf8');
-  const expBuf14 = Buffer.from(expectedSigV14, 'utf8');
-  const expBuf13 = Buffer.from(expectedSigV13, 'utf8');
-  const expBuf12 = Buffer.from(expectedSigV12, 'utf8');
+  const expBuf29 = Buffer.from(expectedSigV29, 'utf8');
 
-  const matchV14 = sigBuf.length === expBuf14.length && crypto.timingSafeEqual(sigBuf, expBuf14);
-  const matchV13 = sigBuf.length === expBuf13.length && crypto.timingSafeEqual(sigBuf, expBuf13);
-  const matchV12 = sigBuf.length === expBuf12.length && crypto.timingSafeEqual(sigBuf, expBuf12);
+  const matchV29 = sigBuf.length === expBuf29.length && crypto.timingSafeEqual(sigBuf, expBuf29);
 
-  if (!matchV14 && !matchV13 && !matchV12) {
+  if (!matchV29) {
     return {
       ok: false,
       code: 'TAMPERED_CLIENT',
